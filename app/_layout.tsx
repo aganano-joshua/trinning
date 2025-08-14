@@ -1,29 +1,55 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+// import { Stack } from "expo-router";
+// import "react-native-reanimated";
+// import * as SplashScreen from 'expo-splash-screen';
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+
+
+// export default function RootLayout() {
+//   return <Stack screenOptions={{
+//     headerShown: false
+//   }}/>;
+// }
+
+
+import { useEffect, useState } from 'react';
+import { Stack } from "expo-router";
+import "react-native-reanimated";
+import * as SplashScreen from 'expo-splash-screen';
+
+// Keep splash screen visible
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+  const [appIsReady, setAppIsReady] = useState(false);
 
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
+  useEffect(() => {
+    async function prepare() {
+      try {
+        // Add any initialization logic here
+        // For example: check auth status, load fonts, etc.
+        
+        // Simulate some loading time
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+      } catch (e) {
+        console.warn(e);
+      } finally {
+        setAppIsReady(true);
+        // Hide the splash screen
+        await SplashScreen.hideAsync();
+      }
+    }
+
+    prepare();
+  }, []);
+
+  if (!appIsReady) {
+    return null; // Keep showing native splash screen
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <Stack screenOptions={{
+      headerShown: false
+    }} />
   );
 }
